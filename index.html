@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متعلم الإنجليزية - المجموعات</title>
+    
+    <!-- PWA Basics -->
+    <link rel="manifest" href="data:application/json,{%22name%22:%22%D9%85%D8%AA%D8%B9%D9%84%D9%85%20%D8%A7%D9%84%D8%A5%D9%86%D8%AC%D9%84%D9%8A%D8%B2%D9%8A%D8%A9%22,%22short_name%22:%22EnglishLearner%22,%22display%22:%22standalone%22,%22theme_color%22:%22%23667eea%22,%22background_color%22:%22%23667eea%22}">
+    <meta name="theme-color" content="#667eea">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #ecf0f1;
+            border-radius: 3px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #3498db;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .english-word {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 3px solid #3498db;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .english-word.correct {
+            border-color: #27ae60;
+            background: #d4edda;
+        }
+        
+        .english-word.wrong {
+            border-color: #e74c3c;
+            background: #f8d7da;
+        }
+        
+        .english-word h2 {
+            font-size: 28px;
+            color: #000000;
+            font-weight: bold;
+            margin: 0;
+        }
+        
+        .speaker-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: transform 0.2s ease;
+        }
+        
+        .speaker-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .option-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .option-btn:active {
+            transform: translateY(0);
+        }
+        
+        .option-btn.correct {
+            background: #27ae60;
+            animation: pulse 0.5s ease;
+        }
+        
+        .option-btn.wrong {
+            background: #e74c3c;
+        }
+        
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            background: #9b59b6;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .control-btn:hover {
+            background: #8e44ad;
+            transform: translateY(-1px);
+        }
+        
+        .control-btn.exit-btn {
+            background: #e74c3c;
+        }
+        
+        .control-btn.exit-btn:hover {
+            background: #c0392b;
+        }
+        
+        .stats {
+            padding: 10px;
+            background: #ecf0f1;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        .message {
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .message.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.wrong {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .word-count {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(52, 152, 219, 0.1);
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #3498db;
+        }
+        
+        .group-selector {
+            margin-bottom: 15px;
+        }
+        
+        .group-selector select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .modal-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .modal-btn.primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .modal-btn.secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .words-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #ecf0f1;
+            transition: all 0.2s ease;
+        }
+        
+        .word-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .word-item:last-child {
+            border-bottom: none;
+        }
+        
+        .word-text {
+            flex: 1;
+        }
+        
+        .word-stats {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .word-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .word-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #7f8c8d;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .word-action-btn:hover {
+            background: #ecf0f1;
+        }
+        
+        .word-action-btn.delete:hover {
+            color: #e74c3c;
+            background: #f8d7da;
+        }
+        
+        .tab-container {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .tab {
+            padding: 8px 15px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 2px solid #3498db;
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .mastered-badge {
+            background: #27ae60;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+        
+        .import-export {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .import-export textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-bottom: 10px;
+            resize: vertical;
+        }
+        
+        .import-export-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .delete-confirm {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            text-align: center;
+            display: none;
+        }
+        
+        .delete-confirm-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        
+        .groups-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .group-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .group-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .group-card.active {
+            border-color: #3498db;
+            background: #e3f2fd;
+        }
+        
+        .group-card h3 {
+            margin: 0 0 5px 0;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+        
+        .group-card p {
+            margin: 0;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        
+        .group-actions {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        
+        .group-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            color: #7f8c8d;
+            padding: 3px 6px;
+            border-radius: 3px;
+            transition: all 0.2s ease;
+        }
+        
+        .group-action-btn:hover {
+            background: #ecf0f1;
+        }
+        
+        .group-action-btn.delete:hover {
+            color: #e74c3c;
+            background: #f8d7da;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="word-count" id="wordCount">1/0</div>
+        
+        <div class="header">
+            <h1>🎓 متعلم الإنجليزية - المجموعات</h1>
+            <p>اختر مجموعة للتدرب عليها</p>
+        </div>
+        
+        <div class="group-selector">
+            <div class="groups-list" id="groupsList">
+                <!-- سيتم ملء المجموعات ديناميكياً -->
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="english-word" id="englishWordContainer">
+            <h2 id="englishWord">اختر مجموعة لبدء التعلم</h2>
+            <button class="speaker-btn" onclick="speakCurrentWord()" style="display: none;">🔊</button>
+        </div>
+
+        <div class="options" id="optionsContainer" style="display: none;">
+            <button class="option-btn" onclick="checkAnswer(0)">---</button>
+            <button class="option-btn" onclick="checkAnswer(1)">---</button>
+            <button class="option-btn" onclick="checkAnswer(2)">---</button>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" onclick="showAddWordModal()">إضافة كلمة</button>
+            <button class="control-btn" onclick="showWordsList()">كل الكلمات</button>
+            <button class="control-btn" onclick="showGroupsManager()">إدارة المجموعات</button>
+            <button class="control-btn exit-btn" onclick="showStats()">إحصائيات</button>
+        </div>
+
+        <div class="stats" id="stats">
+            المجموعات: 0 | الكلمات: 0 | المحفوظة: 0
+        </div>
+    </div>
+    
+    <!-- Modal لإضافة كلمة جديدة -->
+    <div class="modal" id="addWordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">إضافة كلمة جديدة</div>
+                <button class="close-btn" onclick="closeAddWordModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label for="wordGroup">المجموعة</label>
+                <select id="wordGroup">
+                    <!-- سيتم ملء الخيارات ديناميكياً -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="newEnglishWord">الكلمة الإنجليزية</label>
+                <input type="text" id="newEnglishWord" placeholder="أدخل الكلمة الإنجليزية">
+            </div>
+            <div class="form-group">
+                <label for="newArabicWord">الترجمة العربية</label>
+                <input type="text" id="newArabicWord" placeholder="أدخل الترجمة العربية">
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn secondary" onclick="closeAddWordModal()">إلغاء</button>
+                <button class="modal-btn primary" onclick="addNewWord()">إضافة</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal لعرض قائمة الكلمات -->
+    <div class="modal" id="wordsListModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">إدارة الكلمات</div>
+                <button class="close-btn" onclick="closeWordsListModal()">×</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="filterGroup">تصفية حسب المجموعة</label>
+                <select id="filterGroup" onchange="updateWordsList()">
+                    <option value="all">جميع المجموعات</option>
+                    <!-- سيتم ملء الخيارات ديناميكياً -->
+                </select>
+            </div>
+            
+            <div class="tab-container">
+                <div class="tab active" onclick="switchTab('allWordsTab')">كل الكلمات</div>
+                <div class="tab" onclick="switchTab('masteredWordsTab')">الكلمات المحفوظة</div>
+                <div class="tab" onclick="switchTab('learningWordsTab')">الكلمات قيد التعلم</div>
+            </div>
+            
+            <div class="tab-content active" id="allWordsTab">
+                <div class="import-export">
+                    <h4>استيراد/تصدير الكلمات</h4>
+                    <textarea id="wordsTextarea" placeholder="الصق قائمة الكلمات هنا (المجموعة:كلمة إنجليزية:ترجمة عربية)"></textarea>
+                    <div class="import-export-buttons">
+                        <button class="modal-btn secondary" onclick="importWords()">استيراد</button>
+                        <button class="modal-btn primary" onclick="exportWords()">تصدير</button>
+                    </div>
+                </div>
+                <div class="words-list" id="wordsListContainer">
+                    <!-- سيتم ملء القائمة ديناميكياً -->
+                </div>
+            </div>
+            
+            <div class="tab-content" id="masteredWordsTab">
+                <div class="words-list" id="masteredWordsListContainer">
+                    <!-- سيتم ملء القائمة ديناميكياً -->
+                </div>
+            </div>
+            
+            <div class="tab-content" id="learningWordsTab">
+                <div class="words-list" id="learningWordsListContainer">
+                    <!-- سيتم ملء القائمة ديناميكياً -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal لإدارة المجموعات -->
+    <div class="modal" id="groupsManagerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">إدارة المجموعات</div>
+                <button class="close-btn" onclick="closeGroupsManagerModal()">×</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="newGroupName">اسم المجموعة الجديدة</label>
+                <input type="text" id="newGroupName" placeholder="أدخل اسم المجموعة">
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn primary" onclick="addNewGroup()">إضافة مجموعة</button>
+            </div>
+            
+            <div class="groups-list" id="managerGroupsList">
+                <!-- سيتم ملء القائمة ديناميكياً -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- تأكيد الحذف -->
+    <div class="delete-confirm" id="deleteConfirm">
+        <div id="deleteConfirmText">هل تريد حذف هذه الكلمة؟</div>
+        <div class="delete-confirm-buttons">
+            <button class="modal-btn secondary" onclick="cancelDelete()">إلغاء</button>
+            <button class="modal-btn primary" onclick="confirmDelete()">حذف</button>
+        </div>
+    </div>
+
+    <script>
+        // هيكل البيانات الأساسي
+        let groups = [
+            {
+                id: "default",
+                name: "الكلمات الأساسية",
+                words: [
+                    { 
+                        english: "Book", 
+                        correct: "كتاب", 
+                        wrong1: "قلم", 
+                        wrong2: "مدرسة",
+                        mastered: false,
+                        correctCount: 0,
+                        wrongCount: 0,
+                        lastSeen: null,
+                        lastReviewed: null
+                    },
+                    { 
+                        english: "She", 
+                        correct: "هي", 
+                        wrong1: "هو", 
+                        wrong2: "هم",
+                        mastered: false,
+                        correctCount: 0,
+                        wrongCount: 0,
+                        lastSeen: null,
+                        lastReviewed: null
+                    }
+                ]
+            }
+        ];
+
+        let currentGroupId = null;
+        let currentIndex = 0;
+        let correctCount = 0;
+        let sessionTotal = 0;
+        let sessionCorrect = 0;
+        let totalWordsTested = 0;
+        let currentWordRetryCount = 0;
+        let itemToDelete = null;
+        let deleteType = null; // 'word' أو 'group'
+
+        // بدء التطبيق
+        function init() {
+            loadProgress();
+            loadGroups();
+            updateGroupsList();
+            updateStats();
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('englishProgress');
+            if (saved) {
+                const progress = JSON.parse(saved);
+                correctCount = progress.correctCount || 0;
+                totalWordsTested = progress.totalWordsTested || 0;
+                currentIndex = progress.currentIndex || 0;
+                currentGroupId = progress.currentGroupId || null;
+            }
+        }
+
+        function saveProgress() {
+            const progress = {
+                correctCount: correctCount,
+                totalWordsTested: totalWordsTested,
+                currentIndex: currentIndex,
+                currentGroupId: currentGroupId
+            };
+            localStorage.setItem('englishProgress', JSON.stringify(progress));
+        }
+
+        function loadGroups() {
+            const savedGroups = localStorage.getItem('englishGroups');
+            if (savedGroups) {
+                groups = JSON.parse(savedGroups);
+            }
+        }
+
+        function saveGroups() {
+            localStorage.setItem('englishGroups', JSON.stringify(groups));
+        }
+
+        function updateGroupsList() {
+            const groupsList = document.getElementById('groupsList');
+            groupsList.innerHTML = '';
+            
+            groups.forEach(group => {
+                const masteredWords = group.words.filter(word => word.mastered).length;
+                const totalWords = group.words.length;
+                
+                const groupCard = document.createElement('div');
+                groupCard.className = `group-card ${currentGroupId === group.id ? 'active' : ''}`;
+                groupCard.onclick = () => selectGroup(group.id);
+                
+                groupCard.innerHTML = `
+                    <h3>${group.name}</h3>
+                    <p>${totalWords} كلمة | ${masteredWords} محفوظة</p>
+                    <div class="group-actions">
+                        <button class="group-action-btn" onclick="event.stopPropagation(); editGroup('${group.id}')">✏️</button>
+                        <button class="group-action-btn delete" onclick="event.stopPropagation(); quickDeleteGroup('${group.id}')">🗑️</button>
+                    </div>
+                `;
+                
+                groupsList.appendChild(groupCard);
+            });
+            
+            // تحديث قائمة المجموعات في النماذج
+            updateGroupSelectors();
+        }
+
+        function updateGroupSelectors() {
+            const wordGroupSelect = document.getElementById('wordGroup');
+            const filterGroupSelect = document.getElementById('filterGroup');
+            
+            wordGroupSelect.innerHTML = '';
+            filterGroupSelect.innerHTML = '<option value="all">جميع المجموعات</option>';
+            
+            groups.forEach(group => {
+                const option1 = document.createElement('option');
+                option1.value = group.id;
+                option1.textContent = group.name;
+                wordGroupSelect.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = group.id;
+                option2.textContent = group.name;
+                filterGroupSelect.appendChild(option2);
+            });
+        }
+
+        function selectGroup(groupId) {
+            currentGroupId = groupId;
+            currentIndex = 0;
+            updateGroupsList();
+            showWord();
+            saveProgress();
+        }
+
+        function getCurrentGroup() {
+            return groups.find(group => group.id === currentGroupId);
+        }
+
+        function getWordsForReview() {
+            const group = getCurrentGroup();
+            if (!group) return [];
+            
+            // إرجاع الكلمات غير المحفوظة مع إعطاء الأولوية للكلمات التي لم يتم مراجعتها لفترة طويلة
+            const now = new Date();
+            const activeWords = group.words.filter(word => !word.mastered);
+            
+            // فرز الكلمات حسب آخر مرة تمت مراجعتها (الأقدم أولاً)
+            return activeWords.sort((a, b) => {
+                const aDate = a.lastReviewed ? new Date(a.lastReviewed) : new Date(0);
+                const bDate = b.lastReviewed ? new Date(b.lastReviewed) : new Date(0);
+                return aDate - bDate;
+            });
+        }
+
+        function showWord(isRetry = false) {
+            const group = getCurrentGroup();
+            if (!group) {
+                document.getElementById('englishWord').textContent = "اختر مجموعة لبدء التعلم";
+                document.getElementById('optionsContainer').style.display = 'none';
+                document.querySelector('.speaker-btn').style.display = 'none';
+                document.getElementById('wordCount').textContent = `0/0`;
+                document.getElementById('progress').style.width = `0%`;
+                return;
+            }
+            
+            const activeWords = getWordsForReview();
+            
+            if (activeWords.length === 0) {
+                document.getElementById('englishWord').textContent = "لا توجد كلمات للتعلم في هذه المجموعة";
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.disabled = true;
+                    btn.textContent = "---";
+                });
+                document.getElementById('optionsContainer').style.display = 'block';
+                document.querySelector('.speaker-btn').style.display = 'none';
+                document.getElementById('wordCount').textContent = `0/0`;
+                document.getElementById('progress').style.width = `0%`;
+                return;
+            }
+            
+            // إذا تجاوزنا الفهرس، نعيده إلى البداية
+            if (currentIndex >= activeWords.length) {
+                currentIndex = 0;
+            }
+            
+            const word = activeWords[currentIndex];
+            document.getElementById('englishWord').textContent = word.english;
+            
+            const options = document.querySelectorAll('.option-btn');
+            
+            // إذا كانت محاولة إعادة، نخلط الخيارات بشكل مختلف
+            let allOptions;
+            if (isRetry) {
+                // نستخدم خيارات خاطئة مختلفة للمحاولات المتكررة
+                const additionalWrongOptions = ['سريع', 'بطيء', 'جديد', 'قديم', 'كبير', 'صغير', 'طويل', 'قصير'];
+                const shuffledWrong = [...additionalWrongOptions].sort(() => 0.5 - Math.random()).slice(0, 2);
+                allOptions = [word.correct, shuffledWrong[0], shuffledWrong[1]];
+            } else {
+                allOptions = [word.correct, word.wrong1, word.wrong2];
+            }
+            
+            // خلط الخيارات
+            for (let i = allOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allOptions[i], allOptions[j]] = [allOptions[j], allOptions[i]];
+            }
+            
+            options.forEach((btn, index) => {
+                btn.textContent = allOptions[index];
+                btn.className = 'option-btn';
+                btn.disabled = false;
+            });
+            
+            document.getElementById('message').className = 'message';
+            document.getElementById('optionsContainer').style.display = 'flex';
+            document.querySelector('.speaker-btn').style.display = 'block';
+            
+            // تحديث مؤشر التقدم
+            document.getElementById('wordCount').textContent = `${currentIndex + 1}/${activeWords.length}`;
+            document.getElementById('progress').style.width = `${((currentIndex + 1) / activeWords.length) * 100}%`;
+            
+            // إعادة تعيين نمط حاوية الكلمة
+            document.getElementById('englishWordContainer').className = 'english-word';
+            
+            // تحديث تاريخ آخر رؤية
+            const groupIndex = groups.findIndex(g => g.id === currentGroupId);
+            const wordIndex = groups[groupIndex].words.findIndex(w => w.english === word.english);
+            groups[groupIndex].words[wordIndex].lastSeen = new Date().toISOString();
+            saveGroups();
+            
+            // نطق الكلمة بعد تأخير بسيط
+            setTimeout(speakCurrentWord, 300);
+        }
+
+        function speakCurrentWord() {
+            const word = document.getElementById('englishWord').textContent;
+            if ('speechSynthesis' in window && word !== "اختر مجموعة لبدء التعلم" && word !== "لا توجد كلمات للتعلم في هذه المجموعة") {
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        function checkAnswer(selectedIndex) {
+            const activeWords = getWordsForReview();
+            const word = activeWords[currentIndex];
+            const options = document.querySelectorAll('.option-btn');
+            const selectedText = options[selectedIndex].textContent;
+            const messageElement = document.getElementById('message');
+            const wordContainer = document.getElementById('englishWordContainer');
+            
+            sessionTotal++;
+            totalWordsTested++;
+
+            if (selectedText === word.correct) {
+                // إجابة صحيحة - لا تظهر رسالة وتنتقل مباشرة
+                options.forEach(btn => {
+                    btn.disabled = true;
+                    if (btn.textContent === word.correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+                
+                correctCount++;
+                sessionCorrect++;
+                
+                // تحديث إحصائيات الكلمة
+                const groupIndex = groups.findIndex(g => g.id === currentGroupId);
+                const wordIndex = groups[groupIndex].words.findIndex(w => w.english === word.english);
+                groups[groupIndex].words[wordIndex].correctCount++;
+                groups[groupIndex].words[wordIndex].lastReviewed = new Date().toISOString();
+                
+                // إذا وصلت إلى 5 إجابات صحيحة متتالية، يتم حفظها تلقائياً
+                if (groups[groupIndex].words[wordIndex].correctCount >= 5 && groups[groupIndex].words[wordIndex].wrongCount === 0) {
+                    groups[groupIndex].words[wordIndex].mastered = true;
+                }
+                
+                wordContainer.classList.add('correct');
+                
+                saveProgress();
+                saveGroups();
+                
+                // الانتقال المباشر للكلمة التالية بعد تأخير بسيط
+                setTimeout(() => {
+                    currentIndex++;
+                    currentWordRetryCount = 0;
+                    showWord();
+                }, 500);
+                
+            } else {
+                // إجابة خاطئة - تظهر رسالة خطأ وتعرض نفس الكلمة بخيارات مختلفة
+                options.forEach(btn => {
+                    btn.disabled = true;
+                    if (btn.textContent === selectedText) {
+                        btn.classList.add('wrong');
+                    }
+                    if (btn.textContent === word.correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+                
+                // تحديث إحصائيات الكلمة
+                const groupIndex = groups.findIndex(g => g.id === currentGroupId);
+                const wordIndex = groups[groupIndex].words.findIndex(w => w.english === word.english);
+                groups[groupIndex].words[wordIndex].wrongCount++;
+                groups[groupIndex].words[wordIndex].lastReviewed = new Date().toISOString();
+                
+                messageElement.textContent = 'إجابة خاطئة! حاول مرة أخرى';
+                messageElement.className = 'message wrong show';
+                wordContainer.classList.add('wrong');
+                
+                currentWordRetryCount++;
+                
+                saveGroups();
+                
+                // إعادة عرض نفس الكلمة بخيارات مختلفة بعد تأخير
+                setTimeout(() => {
+                    showWord(true);
+                }, 1500);
+            }
+            
+            updateStats();
+        }
+
+        // إدارة المجموعات
+        function showGroupsManager() {
+            document.getElementById('groupsManagerModal').style.display = 'flex';
+            updateManagerGroupsList();
+        }
+
+        function closeGroupsManagerModal() {
+            document.getElementById('groupsManagerModal').style.display = 'none';
+        }
+
+        function addNewGroup() {
+            const groupName = document.getElementById('newGroupName').value.trim();
+            if (!groupName) {
+                alert('يرجى إدخال اسم المجموعة');
+                return;
+            }
+            
+            const groupId = 'group_' + Date.now();
+            groups.push({
+                id: groupId,
+                name: groupName,
+                words: []
+            });
+            
+            saveGroups();
+            updateGroupsList();
+            updateGroupSelectors();
+            document.getElementById('newGroupName').value = '';
+            
+            // عرض رسالة تأكيد
+            const messageElement = document.getElementById('message');
+            messageElement.textContent = 'تمت إضافة المجموعة بنجاح!';
+            messageElement.className = 'message correct show';
+            
+            setTimeout(() => {
+                messageElement.className = 'message';
+            }, 2000);
+        }
+
+        function editGroup(groupId) {
+            const group = groups.find(g => g.id === groupId);
+            const newName = prompt('أدخل الاسم الجديد للمجموعة:', group.name);
+            if (newName && newName.trim()) {
+                group.name = newName.trim();
+                saveGroups();
+                updateGroupsList();
+                updateGroupSelectors();
+            }
+        }
+
+        function quickDeleteGroup(groupId) {
+            if (groupId === 'default') {
+                alert('لا يمكن حذف المجموعة الأساسية');
+                return;
+            }
+            
+            const group = groups.find(g => g.id === groupId);
+            itemToDelete = groupId;
+            deleteType = 'group';
+            document.getElementById('deleteConfirmText').textContent = `هل تريد حذف مجموعة "${group.name}" وجميع كلماتها؟`;
+            document.getElementById('deleteConfirm').style.display = 'block';
+        }
+
+        // إدارة الكلمات
+        function showAddWordModal() {
+            if (groups.length === 0) {
+                alert('يرجى إنشاء مجموعة أولاً');
+                return;
+            }
+            
+            document.getElementById('addWordModal').style.display = 'flex';
+            document.getElementById('newEnglishWord').value = '';
+            document.getElementById('newArabicWord').value = '';
+            document.getElementById('newEnglishWord').focus();
+        }
+
+        function closeAddWordModal() {
+            document.getElementById('addWordModal').style.display = 'none';
+        }
+
+        function addNewWord() {
+            const groupId = document.getElementById('wordGroup').value;
+            const english = document.getElementById('newEnglishWord').value.trim();
+            const arabic = document.getElementById('newArabicWord').value.trim();
+            
+            if (english && arabic) {
+                const group = groups.find(g => g.id === groupId);
+                
+                // إنشاء خيارات خاطئة عشوائية
+                const wrongOptions = ['كبير', 'صغير', 'طويل', 'قصير', 'سريع', 'بطيء', 'جديد', 'قديم'];
+                const shuffled = wrongOptions.sort(() => 0.5 - Math.random());
+                
+                group.words.push({
+                    english: english,
+                    correct: arabic,
+                    wrong1: shuffled[0],
+                    wrong2: shuffled[1],
+                    mastered: false,
+                    correctCount: 0,
+                    wrongCount: 0,
+                    lastSeen: null,
+                    lastReviewed: null
+                });
+                
+                saveGroups();
+                updateStats();
+                closeAddWordModal();
+                updateGroupsList();
+                
+                // عرض رسالة تأكيد
+                const messageElement = document.getElementById('message');
+                messageElement.textContent = 'تمت إضافة الكلمة بنجاح!';
+                messageElement.className = 'message correct show';
+                
+                setTimeout(() => {
+                    messageElement.className = 'message';
+                }, 2000);
+            } else {
+                alert('يرجى ملء جميع الحقول');
+            }
+        }
+
+        function showWordsList() {
+            switchTab('allWordsTab');
+            document.getElementById('wordsListModal').style.display = 'flex';
+            updateWordsList();
+        }
+
+        function closeWordsListModal() {
+            document.getElementById('wordsListModal').style.display = 'none';
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            updateWordsList();
+        }
+
+        function updateWordsList() {
+            const filterGroupId = document.getElementById('filterGroup').value;
+            
+            // تحديث قائمة كل الكلمات
+            updateWordsTab('wordsListContainer', filterGroupId, false);
+            
+            // تحديث قائمة الكلمات المحفوظة
+            updateWordsTab('masteredWordsListContainer', filterGroupId, true, true);
+            
+            // تحديث قائمة الكلمات قيد التعلم
+            updateWordsTab('learningWordsListContainer', filterGroupId, true, false);
+        }
+
+        function updateWordsTab(containerId, filterGroupId, filterByMastered = false, masteredValue = true) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            let allWords = [];
+            
+            groups.forEach(group => {
+                if (filterGroupId === 'all' || group.id === filterGroupId) {
+                    group.words.forEach(word => {
+                        if (!filterByMastered || word.mastered === masteredValue) {
+                            allWords.push({
+                                ...word,
+                                groupId: group.id,
+                                groupName: group.name
+                            });
+                        }
+                    });
+                }
+            });
+            
+            if (allWords.length === 0) {
+                container.innerHTML = '<div class="word-item">لا توجد كلمات</div>';
+                return;
+            }
+            
+            allWords.forEach((word, index) => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                
+                const statsText = word.mastered ? 
+                    `<span class="mastered-badge">محفوظة</span>` : 
+                    `ص: ${word.correctCount} | خ: ${word.wrongCount}`;
+                
+                wordItem.innerHTML = `
+                    <div class="word-text">
+                        <strong>${word.english}</strong> - ${word.correct}
+                        <div class="word-stats">${statsText} | ${word.groupName}</div>
+                    </div>
+                    <div class="word-actions">
+                        ${word.mastered ? 
+                            `<button class="word-action-btn" onclick="unmasterWord('${word.groupId}', ${index})" title="إلغاء الحفظ">🔄</button>` : 
+                            `<button class="word-action-btn" onclick="masterWord('${word.groupId}', ${index})" title="حفظ الكلمة">✓</button>`
+                        }
+                        <button class="word-action-btn delete" onclick="quickDeleteWord('${word.groupId}', ${index})" title="حذف الكلمة">🗑️</button>
+                    </div>
+                `;
+                container.appendChild(wordItem);
+            });
+        }
+
+        function updateManagerGroupsList() {
+            const container = document.getElementById('managerGroupsList');
+            container.innerHTML = '';
+            
+            groups.forEach(group => {
+                const masteredWords = group.words.filter(word => word.mastered).length;
+                const totalWords = group.words.length;
+                
+                const groupCard = document.createElement('div');
+                groupCard.className = 'group-card';
+                
+                groupCard.innerHTML = `
+                    <h3>${group.name}</h3>
+                    <p>${totalWords} كلمة | ${masteredWords} محفوظة</p>
+                    <div class="group-actions">
+                        <button class="group-action-btn" onclick="editGroup('${group.id}')">✏️</button>
+                        ${group.id !== 'default' ? 
+                            `<button class="group-action-btn delete" onclick="quickDeleteGroup('${group.id}')">🗑️</button>` : 
+                            ''
+                        }
+                    </div>
+                `;
+                
+                container.appendChild(groupCard);
+            });
+        }
+
+        function quickDeleteWord(groupId, wordIndex) {
+            itemToDelete = { groupId, wordIndex };
+            deleteType = 'word';
+            document.getElementById('deleteConfirmText').textContent = 'هل تريد حذف هذه الكلمة؟';
+            document.getElementById('deleteConfirm').style.display = 'block';
+        }
+
+        function cancelDelete() {
+            document.getElementById('deleteConfirm').style.display = 'none';
+            itemToDelete = null;
+            deleteType = null;
+        }
+
+        function confirmDelete() {
+            if (deleteType === 'word' && itemToDelete) {
+                const { groupId, wordIndex } = itemToDelete;
+                const group = groups.find(g => g.id === groupId);
+                
+                if (group && group.words[wordIndex]) {
+                    group.words.splice(wordIndex, 1);
+                    saveGroups();
+                    updateStats();
+                    updateWordsList();
+                    updateGroupsList();
+                    
+                    // إذا كانت الكلمة الحالية هي التي تم حذفها، انتقل للكلمة التالية
+                    if (currentGroupId === groupId) {
+                        const activeWords = getWordsForReview();
+                        if (currentIndex >= activeWords.length) {
+                            currentIndex = 0;
+                        }
+                        showWord();
+                    }
+                }
+            } else if (deleteType === 'group' && itemToDelete) {
+                const groupIndex = groups.findIndex(g => g.id === itemToDelete);
+                if (groupIndex !== -1) {
+                    groups.splice(groupIndex, 1);
+                    saveGroups();
+                    updateGroupsList();
+                    updateGroupSelectors();
+                    
+                    // إذا كانت المجموعة الحالية هي التي تم حذفها، انتقل للمجموعة الأساسية
+                    if (currentGroupId === itemToDelete) {
+                        currentGroupId = groups.length > 0 ? groups[0].id : null;
+                        currentIndex = 0;
+                        showWord();
+                    }
+                }
+            }
+            
+            document.getElementById('deleteConfirm').style.display = 'none';
+            itemToDelete = null;
+            deleteType = null;
+        }
+
+        function masterWord(groupId, wordIndex) {
+            const group = groups.find(g => g.id === groupId);
+            if (group && group.words[wordIndex]) {
+                group.words[wordIndex].mastered = true;
+                saveGroups();
+                updateStats();
+                updateWordsList();
+                updateGroupsList();
+                
+                // إذا كانت الكلمة الحالية هي التي تم حفظها، انتقل إلى الكلمة التالية
+                if (currentGroupId === groupId) {
+                    const activeWords = getWordsForReview();
+                    if (currentIndex >= activeWords.length) {
+                        currentIndex = 0;
+                    }
+                    showWord();
+                }
+            }
+        }
+
+        function unmasterWord(groupId, wordIndex) {
+            const group = groups.find(g => g.id === groupId);
+            if (group && group.words[wordIndex]) {
+                group.words[wordIndex].mastered = false;
+                group.words[wordIndex].correctCount = 0;
+                group.words[wordIndex].wrongCount = 0;
+                group.words[wordIndex].lastReviewed = null;
+                saveGroups();
+                updateStats();
+                updateWordsList();
+                updateGroupsList();
+            }
+        }
+
+        function importWords() {
+            const text = document.getElementById('wordsTextarea').value.trim();
+            if (!text) {
+                alert('يرجى إدخال قائمة الكلمات');
+                return;
+            }
+            
+            const lines = text.split('\n');
+            let importedCount = 0;
+            
+            lines.forEach(line => {
+                const parts = line.split(':');
+                if (parts.length >= 3) {
+                    const groupName = parts[0].trim();
+                    const english = parts[1].trim();
+                    const arabic = parts[2].trim();
+                    
+                    if (groupName && english && arabic) {
+                        // البحث عن المجموعة أو إنشاؤها
+                        let group = groups.find(g => g.name === groupName);
+                        if (!group) {
+                            const groupId = 'group_' + Date.now() + Math.random();
+                            group = {
+                                id: groupId,
+                                name: groupName,
+                                words: []
+                            };
+                            groups.push(group);
+                        }
+                        
+                        // التأكد من عدم وجود الكلمة مسبقاً
+                        if (!group.words.some(w => w.english === english)) {
+                            // إنشاء خيارات خاطئة عشوائية
+                            const wrongOptions = ['كبير', 'صغير', 'طويل', 'قصير', 'سريع', 'بطيء', 'جديد', 'قديم'];
+                            const shuffled = wrongOptions.sort(() => 0.5 - Math.random());
+                            
+                            group.words.push({
+                                english: english,
+                                correct: arabic,
+                                wrong1: shuffled[0],
+                                wrong2: shuffled[1],
+                                mastered: false,
+                                correctCount: 0,
+                                wrongCount: 0,
+                                lastSeen: null,
+                                lastReviewed: null
+                            });
+                            importedCount++;
+                        }
+                    }
+                }
+            });
+            
+            if (importedCount > 0) {
+                saveGroups();
+                updateStats();
+                updateWordsList();
+                updateGroupsList();
+                updateGroupSelectors();
+                alert(`تم استيراد ${importedCount} كلمة بنجاح!`);
+            } else {
+                alert('لم يتم استيراد أي كلمات جديدة');
+            }
+        }
+
+        function exportWords() {
+            let text = '';
+            groups.forEach(group => {
+                group.words.forEach(word => {
+                    text += `${group.name}:${word.english}:${word.correct}\n`;
+                });
+            });
+            document.getElementById('wordsTextarea').value = text;
+            alert('تم نسخ الكلمات إلى مربع النص. يمكنك نسخها الآن.');
+        }
+
+        function showStats() {
+            let totalWords = 0;
+            let totalMastered = 0;
+            let groupStats = [];
+            
+            groups.forEach(group => {
+                const groupWords = group.words.length;
+                const groupMastered = group.words.filter(word => word.mastered).length;
+                totalWords += groupWords;
+                totalMastered += groupMastered;
+                
+                groupStats.push(`${group.name}: ${groupWords} كلمة، ${groupMastered} محفوظة`);
+            });
+            
+            const sessionPercentage = sessionTotal > 0 ? Math.round((sessionCorrect / sessionTotal) * 100) : 0;
+            const overallPercentage = totalWordsTested > 0 ? Math.round((correctCount / totalWordsTested) * 100) : 0;
+            
+            alert(`إحصائيات الجلسة:
+الأسئلة: ${sessionTotal}
+الصحيحة: ${sessionCorrect}
+النسبة: ${sessionPercentage}%
+
+إحصائيات عامة:
+المجموعات: ${groups.length}
+إجمالي الكلمات: ${totalWords}
+الكلمات المحفوظة: ${totalMastered}
+إجمالي الأسئلة: ${totalWordsTested}
+الإجابات الصحيحة: ${correctCount}
+النسبة: ${overallPercentage}%
+
+تفاصيل المجموعات:
+${groupStats.join('\n')}`);
+        }
+
+        function updateStats() {
+            let totalWords = 0;
+            let totalMastered = 0;
+            
+            groups.forEach(group => {
+                totalWords += group.words.length;
+                totalMastered += group.words.filter(word => word.mastered).length;
+            });
+            
+            document.getElementById('stats').textContent = 
+                `المجموعات: ${groups.length} | الكلمات: ${totalWords} | المحفوظة: ${totalMastered}`;
+        }
+
+        // بدء التطبيق
+        window.onload = init;
+    </script>
+</body>
+</html>
